@@ -1,0 +1,253 @@
+
+.page {
+  width: 100%;
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 36px 24px 80px;
+}
+
+.backLink {
+  display: inline-block;
+  margin-bottom: 22px;
+  color: #7650b5;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  text-decoration: underline;
+}
+
+.hero {
+  padding: 32px 38px;
+  border-radius: 22px;
+  background: #ffb942;
+  color: #ffffff;
+}
+
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.hero h1 {
+  margin: 0 0 12px;
+  color: #ffffff;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 800;
+}
+
+.hero p {
+  max-width: 580px;
+  margin: 0;
+  color: #ffffff;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.card {
+  margin-top: 26px;
+  padding: 34px;
+  border: 1px solid #eeeeee;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.07);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.cardHeader h2 {
+  margin: 0 0 8px;
+  color: #222222;
+  font-size: 24px;
+}
+
+.cardHeader p {
+  margin: 0;
+  color: #666666;
+  font-size: 14px;
+}
+
+.petBadge {
+  flex-shrink: 0;
+  max-width: 100%;
+  padding: 10px 16px;
+  border-radius: 30px;
+  background: #fff2d9;
+  color: #79500a;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.reportSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 28px 0;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: #f8f8fa;
+}
+
+.summaryLabel {
+  color: #666666;
+  font-size: 14px;
+}
+
+.reportSummary strong {
+  font-size: 14px;
+  color: #333333;
+}
+
+.form {
+  width: 100%;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.field span {
+  font-size: 14px;
+  font-weight: 600;
+  color: #292929;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid #dfe0e6;
+  border-radius: 12px;
+  background: #f5f6fa;
+  color: #222222;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 140px;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: 2px solid #ffb942;
+  outline-offset: 1px;
+  background: #ffffff;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 32px;
+  padding-top: 25px;
+  border-top: 1px solid #eeeeee;
+}
+
+.cancelButton,
+.saveButton {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 46px;
+  padding: 12px 25px;
+  border-radius: 30px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cancelButton {
+  border: 1px solid #dedee3;
+  background: #ffffff;
+  color: #444444;
+}
+
+.saveButton {
+  border: none;
+  background: #ffae27;
+  color: #222222;
+}
+
+.saveButton:hover {
+  background: #f59c0a;
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 24px 16px 60px;
+  }
+
+  .hero {
+    padding: 26px 22px;
+    border-radius: 18px;
+  }
+
+  .hero h1 {
+    font-size: 26px;
+  }
+
+  .card {
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+
+  .cardHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cardHeader h2 {
+    font-size: 21px;
+  }
+
+  .reportSummary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .formActions {
+    flex-direction: column-reverse;
+  }
+
+  .cancelButton,
+  .saveButton {
+    width: 100%;
+  }
+}
