@@ -28,7 +28,13 @@ import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
         database: configService.get<string>('DB_DATABASE') ?? 'waypet_home',
         autoLoadEntities: true,
         synchronize: configService.get<string>('DB_SYNC') === 'true',
-        ssl: configService.get<string>('NODE_ENV') === 'production',
+        ssl:
+  (
+    configService.get<string>('DB_SSL') ??
+    (configService.get<string>('NODE_ENV') === 'production'
+      ? 'true'
+      : 'false')
+  ) === 'true',
       }),
     }),
     AuthModule,
