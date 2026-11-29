@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   createClueAction,
@@ -37,24 +37,22 @@ export default function CreateClueForm({
   const [selectedReportId, setSelectedReportId] = useState(
     state.values.reportId ?? String(reports[0]?.id ?? "")
   );
-
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  
+    const [photo, setPhoto] = useState<File | null>(null);
   const [photoError, setPhotoError] = useState("");
 
   const photoInputRef = useRef<HTMLInputElement>(null);
 
+  const photoPreview = useMemo(
+    () => (photo ? URL.createObjectURL(photo) : null),
+    [photo]
+  );
+
   useEffect(() => {
-    if (!photo) {
-      setPhotoPreview(null);
-      return;
-    }
-
-    const imageUrl = URL.createObjectURL(photo);
-    setPhotoPreview(imageUrl);
-
-    return () => URL.revokeObjectURL(imageUrl);
-  }, [photo]);
+    return () => {
+      if (photoPreview) URL.revokeObjectURL(photoPreview);
+    };
+  }, [photoPreview]);
 
   const selectedReport = reports.find(
     (report) => String(report.id) === selectedReportId

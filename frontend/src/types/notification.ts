@@ -8,4 +8,4 @@ export type Notification = {
     status?: "pendiente" | "confirmada" | "descartada";
     similarityPercentage?: number;
   };
-}; 
+};

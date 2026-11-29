@@ -5,14 +5,21 @@ import { PageBanner } from "@/components/page-banner/page-banner";
 import { PetPhoto } from "@/components/ui/pet-photo";
 import { AlertMessage } from "@/components/ui/ui";
 import { formatShortDate, timeAgoShort } from "@/lib/time";
-import { apiFetch } from "@/lib/waypet-api";
+import { apiFetch, getCurrentUser } from "@/lib/waypet-api";
+import { whatsappUrl } from "@/lib/whatsapp";
 import type { Match } from "@/types/match";
 import type { Pet, Report } from "@/types/report";
 
 const NOTICES: Record<string, { text: string; tone: "error" | "info" }> = {
-  confirmada: { text: "Coincidencia confirmada. Los reportes quedaron como resueltos.", tone: "info" },
+  confirmada: {
+    text: "Coincidencia confirmada. Los reportes quedaron como resueltos.",
+    tone: "info",
+  },
   descartada: { text: "Coincidencia descartada.", tone: "info" },
-  prohibido: { text: "Solo la persona dueña del reporte perdido puede cambiar el estado.", tone: "error" },
+  prohibido: {
+    text: "Solo la persona dueña del reporte perdido puede cambiar el estado.",
+    tone: "error",
+  },
   yacambiada: { text: "Esta coincidencia ya no está pendiente.", tone: "error" },
   error: { text: "No se pudo cambiar el estado. Intenta de nuevo.", tone: "error" },
 };
@@ -40,6 +47,11 @@ function compatibility(value: number): string {
   if (value >= 80) return "Alta compatibilidad";
   if (value >= 60) return "Compatibilidad media";
   return "Compatibilidad baja";
+}
+
+async function fetchReport(id: number): Promise<Report | null> {
+  const response = await apiFetch(`/reports/${id}`);
+  return response?.ok ? await response.json().catch(() => null) : null;
 }
 
 async function changeStatus(formData: FormData) {
@@ -132,11 +144,15 @@ export default async function MatchDetailPage({ params, searchParams }: MatchDet
     return <ErrorScreen text="No se pudo consultar la coincidencia." />;
   }
 
-  const foundResponse = await apiFetch(`/reports/${match.foundReport.id}`);
-  const foundReport: Report | null = foundResponse?.ok
-    ? await foundResponse.json().catch(() => null)
-    : null;
-  const phone = foundReport?.user?.phone?.replace(/\D/g, "");
+  const [me, lostFull, foundFull] = await Promise.all([
+    getCurrentUser(),
+    fetchReport(match.lostReport.id),
+    fetchReport(match.foundReport.id),
+  ]);
+
+  // Se contacta a la otra persona, no a uno mismo
+  const contact = me && foundFull?.user?.id === me.id ? lostFull : foundFull;
+  const whatsapp = whatsappUrl(contact?.user?.phone);
 
   const found = match.foundReport;
   const lost = match.lostReport;
@@ -160,7 +176,6 @@ export default async function MatchDetailPage({ params, searchParams }: MatchDet
           </div>
         )}
 
-        {}
         <section className="detail-score-card only-mobile" aria-label="Similitud estimada">
           <div className="detail-score-top">
             <p className="detail-score">{percentage}%</p>
@@ -185,7 +200,6 @@ export default async function MatchDetailPage({ params, searchParams }: MatchDet
         </section>
 
         <section className="detail-card" aria-label="Detalles de la coincidencia">
-          {}
           <div className="detail-head only-desktop">
             <h2>Detalles de la coincidencia</h2>
             <p className="detail-score" aria-label="Similitud estimada">
@@ -255,9 +269,9 @@ export default async function MatchDetailPage({ params, searchParams }: MatchDet
                     </button>
                   </form>
                 )}
-                {phone && (
+                {whatsapp && (
                   <a
-                    href={`https://wa.me/${phone}`}
+                    href={whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn-whatsapp"
