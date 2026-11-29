@@ -24,9 +24,7 @@ type NoticeItem = {
   href?: string;
 };
 
-feature/frontend-states
-
-develop
+// Marca el aviso como leído y lleva al detalle de su coincidencia
 async function openNotification(formData: FormData) {
   "use server";
 
@@ -62,11 +60,7 @@ async function openNotification(formData: FormData) {
     redirect(`/coincidencias/${matchId}`);
   }
 
-feature/frontend-states
-  if (Number.isSafeInteger(matchId) && matchId > 0) redirect(`/coincidencias/${matchId}`);
   redirect("/avisos?notice=leido");
-  redirect("/avisos");
-develop
 }
 
 function MegaphoneIcon() {
