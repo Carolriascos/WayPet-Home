@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { useSessionStore } from "@/stores/session-store";
 
 type Item = { href: string; label: string; icon: ReactNode; primary?: boolean };
 
@@ -71,8 +72,9 @@ const ITEMS: Item[] = [
   },
 ];
 
-export default function BottomNav({ unreadCount = 0 }: { unreadCount?: number }) {
+export default function BottomNav() {
   const pathname = usePathname();
+  const unreadCount = useSessionStore((state) => state.unreadCount);
 
   function isActive(href: string) {
     return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);

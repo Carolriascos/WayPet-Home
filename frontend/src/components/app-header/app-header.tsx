@@ -16,7 +16,7 @@ export default function AppHeader({ user, unreadCount = 0 }: AppHeaderProps) {
       {user ? (
         <>
           <nav className="site-nav" aria-label="Navegación principal">
-            <NavLinks unreadCount={unreadCount} isAdmin={user.role === "administrador"} />
+            <NavLinks />
           </nav>
           <div className="header-actions">
             <form action="/" method="get" role="search" className="header-search">
