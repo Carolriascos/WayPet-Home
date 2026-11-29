@@ -24,7 +24,9 @@ type NoticeItem = {
   href?: string;
 };
 
+feature/frontend-states
 
+develop
 async function openNotification(formData: FormData) {
   "use server";
 
@@ -60,7 +62,11 @@ async function openNotification(formData: FormData) {
     redirect(`/coincidencias/${matchId}`);
   }
 
+feature/frontend-states
+  if (Number.isSafeInteger(matchId) && matchId > 0) redirect(`/coincidencias/${matchId}`);
+  redirect("/avisos?notice=leido");
   redirect("/avisos");
+develop
 }
 
 function MegaphoneIcon() {
@@ -70,8 +76,20 @@ function MegaphoneIcon() {
         d="M4 13v6a2 2 0 0 0 2 2h2l1 5h4l-1-5h1l11 5V8L11 13H6a2 2 0 0 0-2 0z"
         fill="#111"
       />
-      <path d="M27 11c1.6.8 2.5 2.4 2.5 4.5S28.6 19.2 27 20" fill="none" stroke="#111" strokeWidth="2" strokeLinecap="round" />
-      <path d="M2 9 5 11M2 23l3-2M1.5 16H4" fill="none" stroke="#111" strokeWidth="2" strokeLinecap="round" />
+      <path
+        d="M27 11c1.6.8 2.5 2.4 2.5 4.5S28.6 19.2 27 20"
+        fill="none"
+        stroke="#111"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M2 9 5 11M2 23l3-2M1.5 16H4"
+        fill="none"
+        stroke="#111"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -80,7 +98,14 @@ function CheckIcon() {
   return (
     <svg viewBox="0 0 32 32" width="38" height="38" aria-hidden="true">
       <circle cx="16" cy="16" r="15" fill="#111" />
-      <path d="m9 16.5 4.5 4.5L23 11" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="m9 16.5 4.5 4.5L23 11"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -142,11 +167,11 @@ const KIND_BY_FILTER: Record<string, Kind> = {
 };
 
 type NoticesPageProps = {
-  searchParams: Promise<{ filtro?: string }>;
+  searchParams: Promise<{ filtro?: string; notice?: string }>;
 };
 
 export default async function NoticesPage({ searchParams }: NoticesPageProps) {
-  const { filtro } = await searchParams;
+  const { filtro, notice } = await searchParams;
   const selected = filtro && KIND_BY_FILTER[filtro] ? filtro : undefined;
 
   const [notificationsResponse, cluesResponse, mineResponse] = await Promise.all([
@@ -250,6 +275,7 @@ export default async function NoticesPage({ searchParams }: NoticesPageProps) {
           })}
         </nav>
 
+        {notice === "leido" && <AlertMessage message="Aviso marcado como leído." tone="info" />}
         {notifications === null && <AlertMessage message="No se pudieron consultar los avisos." />}
         {notifications !== null && visible.length === 0 && (
           <EmptyState message="No hay avisos para mostrar." />

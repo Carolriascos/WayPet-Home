@@ -33,4 +33,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+feature/frontend-states
+/test-results/
+/playwright-report/
 AGENTS.md
+develop
