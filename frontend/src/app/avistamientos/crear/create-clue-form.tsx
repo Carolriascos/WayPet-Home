@@ -9,6 +9,7 @@ import {
 } from "@/app/actions/clues";
 import type { Report } from "@/types/report";
 import styles from "./page.module.css";
+import { useSessionStore } from "@/stores/session-store";
 
 const initialState: ClueFormState = {
   error: "",
@@ -28,7 +29,7 @@ export default function CreateClueForm({
   reports,
 }: {
   reports: Report[];
-}) {
+}) { const role = useSessionStore((state) => state.role);
   const [state, formAction, isPending] = useActionState(
     createClueAction,
     initialState
@@ -97,6 +98,18 @@ export default function CreateClueForm({
       photoInputRef.current.value = "";
     }
   }
+
+if (role !== "usuario" && role !== "administrador") {
+  return (
+    <section className={styles.formCard}>
+      <h2>Inicia sesión</h2>
+      <p>
+        Necesitas una cuenta activa para registrar un avistamiento.
+      </p>
+      <Link href="/login">Ir al inicio de sesión</Link>
+    </section>
+  );
+}
 
   if (reports.length === 0) {
     return (
