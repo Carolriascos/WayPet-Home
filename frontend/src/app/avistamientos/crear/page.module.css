@@ -190,3 +190,48 @@
   text-decoration: none;
   font-weight: 600;
 }
+
+/* Correcciones de desbordamiento del formulario */
+
+.form,
+.formCard,
+.twoCols,
+.field {
+  min-width: 0;
+}
+
+.field input,
+.field select,
+.field textarea {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.field input[type="file"] {
+  width: 100%;
+  max-width: 100%;
+  font-size: 0.85rem;
+}
+
+/* Adaptación a pantallas de celular */
+@media (max-width: 600px) {
+  .page {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .twoCols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .formCard {
+    overflow-wrap: anywhere;
+  }
+
+  .submitButton {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
