@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 type PageBannerProps = {
-  title: string;
-  subtitle?: string;
+  title: ReactNode;
+  subtitle?: ReactNode;
   backHref?: string;
+  className?: string;
   image?: { src: string; width: number; height: number };
 };
 
@@ -18,10 +20,11 @@ export function PageBanner({
   title,
   subtitle,
   backHref,
+  className,
   image = DEFAULT_IMAGE,
 }: PageBannerProps) {
   return (
-    <section className="page-banner">
+    <section className={className ? `page-banner ${className}` : "page-banner"}>
       <div className="feed-container page-banner-inner">
         <div className="page-banner-text">
           {backHref && (

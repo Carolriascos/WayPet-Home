@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import NavLinks from "./nav-links";
 
 type AppHeaderProps = {
   user: { id: number; email: string; role: string } | null;
@@ -15,20 +16,7 @@ export default function AppHeader({ user, unreadCount = 0 }: AppHeaderProps) {
       {user ? (
         <>
           <nav className="site-nav" aria-label="Navegación principal">
-            <Link href="/">Casos</Link>
-            <Link href="/reportar">Reportar</Link>
-            <Link href="/mis-reportes">Mis reportes</Link>
-            <Link href="/coincidencias">Coincidencias</Link>
-            <Link href="/avistamientos">Avistamientos</Link>
-            <Link href="/avisos">
-              Avisos
-              {unreadCount > 0 && (
-                <span className="badge" aria-label={`${unreadCount} avisos sin leer`}>
-                  {unreadCount > 9 ? "9+" : unreadCount}
-                </span>
-              )}
-            </Link>
-            {user.role === "administrador" && <Link href="/admin">Admin</Link>}
+            <NavLinks unreadCount={unreadCount} isAdmin={user.role === "administrador"} />
           </nav>
           <div className="header-actions">
             <form action="/" method="get" role="search" className="header-search">
@@ -57,4 +45,3 @@ export default function AppHeader({ user, unreadCount = 0 }: AppHeaderProps) {
     </header>
   );
 }
-

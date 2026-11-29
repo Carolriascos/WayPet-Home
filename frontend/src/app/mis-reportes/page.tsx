@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageBanner } from "@/components/page-banner/page-banner";
 import {
   AlertMessage,
   EmptyState,
@@ -26,35 +27,43 @@ export default async function MyReportsPage({ searchParams }: MyReportsPageProps
   const message = notice ? NOTICES[notice] : undefined;
 
   return (
-    <main>
-      <h1>Mis reportes</h1>
-      <p className="muted">Los reportes que has publicado.</p>
-      {message && <AlertMessage message={message.text} tone={message.tone} />}
+    <main className="feed-page">
+      <PageBanner
+        title="Mis reportes"
+        subtitle="Los reportes que has publicado. Revisa su estado y ábrelos para ver el detalle."
+      />
 
-      {reports === null && (
-        <AlertMessage message="No se pudieron consultar tus reportes. Intenta de nuevo más tarde." />
-      )}
-      {reports?.length === 0 && (
-        <EmptyState message="Aún no has publicado reportes. Crea uno desde Reportar." />
-      )}
-      {reports && reports.length > 0 && (
-        <ul className="cards-grid">
-          {reports.map((report) => (
-            <li key={report.id}>
-              <PetCard report={report}>
-                <p className="muted">{formatDate(report.eventDate)}</p>
-                <StatusTag
-                  label={report.status === "activo" ? "Activo" : "Resuelto"}
-                  tone={report.status === "activo" ? "warning" : "neutral"}
-                />
-                <p>
-                  <Link href={`/casos/${report.id}`}>Ver caso</Link>
-                </p>
-              </PetCard>
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="feed-container screen">
+        {message && <AlertMessage message={message.text} tone={message.tone} />}
+
+        {reports === null && (
+          <AlertMessage message="No se pudieron consultar tus reportes. Intenta de nuevo más tarde." />
+        )}
+        {reports?.length === 0 && (
+          <EmptyState message="Aún no has publicado reportes. Crea uno desde Reportar." />
+        )}
+
+        {reports && reports.length > 0 && (
+          <ul className="cards-grid">
+            {reports.map((report) => (
+              <li key={report.id}>
+                <PetCard report={report}>
+                  <div className="pet-card-footer">
+                    <p className="muted">{formatDate(report.eventDate)}</p>
+                    <StatusTag
+                      label={report.status === "activo" ? "Activo" : "Resuelto"}
+                      tone={report.status === "activo" ? "warning" : "neutral"}
+                    />
+                    <Link href={`/casos/${report.id}`} className="pet-card-link">
+                      Ver caso
+                    </Link>
+                  </div>
+                </PetCard>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </main>
   );
 }

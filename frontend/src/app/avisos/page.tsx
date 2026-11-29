@@ -1,8 +1,29 @@
+import Image from "next/image";
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AlertMessage, EmptyState, FilterLinks } from "@/components/ui/ui";
+import { PageBanner } from "@/components/page-banner/page-banner";
+import { AlertMessage, EmptyState } from "@/components/ui/ui";
+import { timeAgoLong } from "@/lib/time";
 import { apiFetch } from "@/lib/waypet-api";
+import type { Clue } from "@/types/clue";
 import type { Notification } from "@/types/notification";
+import type { Report } from "@/types/report";
 
+type Kind = "coincidencia" | "avistamiento" | "actualizacion";
+
+type NoticeItem = {
+  key: string;
+  kind: Kind;
+  title: string;
+  text: string;
+  date: string;
+  dot: "orange" | "gray";
+  notificationId?: number;
+  matchId?: number;
+  href?: string;
+};
+
+// Marca el aviso como leído y lleva al detalle de su coincidencia
 async function openNotification(formData: FormData) {
   "use server";
 
@@ -17,13 +38,83 @@ async function openNotification(formData: FormData) {
   redirect("/avisos");
 }
 
-function timeAgo(isoDate: string) {
-  const minutes = Math.round((Date.now() - new Date(isoDate).getTime()) / 60000);
-  if (minutes < 1) return "Hace un momento";
-  if (minutes < 60) return `Hace ${minutes} min`;
-  if (minutes < 1440) return `Hace ${Math.floor(minutes / 60)} h`;
-  return `Hace ${Math.floor(minutes / 1440)} d`;
+function MegaphoneIcon() {
+  return (
+    <svg viewBox="0 0 32 32" width="38" height="38" aria-hidden="true">
+      <path
+        d="M4 13v6a2 2 0 0 0 2 2h2l1 5h4l-1-5h1l11 5V8L11 13H6a2 2 0 0 0-2 0z"
+        fill="#111"
+      />
+      <path d="M27 11c1.6.8 2.5 2.4 2.5 4.5S28.6 19.2 27 20" fill="none" stroke="#111" strokeWidth="2" strokeLinecap="round" />
+      <path d="M2 9 5 11M2 23l3-2M1.5 16H4" fill="none" stroke="#111" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
 }
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 32 32" width="38" height="38" aria-hidden="true">
+      <circle cx="16" cy="16" r="15" fill="#111" />
+      <path d="m9 16.5 4.5 4.5L23 11" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function NoticeBody({ item }: { item: NoticeItem }) {
+  return (
+    <>
+      <span className="notice-icon">
+        {item.kind === "actualizacion" ? <CheckIcon /> : <MegaphoneIcon />}
+      </span>
+      <span className="notice-content">
+        <span className="notice-title">{item.title}</span>
+        <span className="notice-text">{item.text}</span>
+        <span className="notice-time-mobile">{timeAgoLong(item.date)}</span>
+      </span>
+      <span className="notice-meta">
+        <span className="notice-time-desktop">{timeAgoLong(item.date)}</span>
+        <span
+          className={item.dot === "orange" ? "notice-dot" : "notice-dot notice-dot-read"}
+          aria-hidden="true"
+        />
+        <span className="notice-chevron" aria-hidden="true">
+          ›
+        </span>
+      </span>
+    </>
+  );
+}
+
+const FILTERS = [
+  { value: undefined, href: "/avisos", desktop: "Todas", mobile: "Todas", className: "" },
+  {
+    value: "coincidencias",
+    href: "/avisos?filtro=coincidencias",
+    desktop: "Coincidencias",
+    mobile: "Coincidencias",
+    className: "",
+  },
+  {
+    value: "avistamientos",
+    href: "/avisos?filtro=avistamientos",
+    desktop: "Avistamientos",
+    mobile: "Avistamientos",
+    className: "filter-last",
+  },
+  {
+    value: "actualizaciones",
+    href: "/avisos?filtro=actualizaciones",
+    desktop: "Actualizaciones",
+    mobile: "Actualización",
+    className: "filter-third",
+  },
+];
+
+const KIND_BY_FILTER: Record<string, Kind> = {
+  coincidencias: "coincidencia",
+  avistamientos: "avistamiento",
+  actualizaciones: "actualizacion",
+};
 
 type NoticesPageProps = {
   searchParams: Promise<{ filtro?: string }>;
@@ -31,55 +122,144 @@ type NoticesPageProps = {
 
 export default async function NoticesPage({ searchParams }: NoticesPageProps) {
   const { filtro } = await searchParams;
-  const selected = filtro === "sinleer" || filtro === "leidas" ? filtro : undefined;
+  const selected = filtro && KIND_BY_FILTER[filtro] ? filtro : undefined;
 
-  const response = await apiFetch("/notifications");
-  if (response?.status === 401) redirect("/login");
+  const [notificationsResponse, cluesResponse, mineResponse] = await Promise.all([
+    apiFetch("/notifications"),
+    apiFetch("/clues"),
+    apiFetch("/reports/mine"),
+  ]);
+  if (notificationsResponse?.status === 401) redirect("/login");
 
-  const data = response?.ok ? await response.json().catch(() => null) : null;
-  const notifications: Notification[] | null = Array.isArray(data) ? data : null;
+  const notificationsData = notificationsResponse?.ok
+    ? await notificationsResponse.json().catch(() => null)
+    : null;
+  const cluesData = cluesResponse?.ok ? await cluesResponse.json().catch(() => null) : null;
+  const mineData = mineResponse?.ok ? await mineResponse.json().catch(() => null) : null;
 
-  const visible = notifications?.filter((notification) => {
-    if (selected === "sinleer") return !notification.isRead;
-    if (selected === "leidas") return notification.isRead;
-    return true;
-  });
+  const notifications: Notification[] | null = Array.isArray(notificationsData)
+    ? notificationsData
+    : null;
+  const myReportIds = new Set<number>(
+    Array.isArray(mineData) ? mineData.map((report: Report) => report.id) : [],
+  );
+  const clues: Clue[] = Array.isArray(cluesData) ? cluesData : [];
+
+  const items: NoticeItem[] = [];
+
+  for (const notification of notifications ?? []) {
+    const status = notification.match?.status;
+    const percentage = notification.match?.similarityPercentage;
+
+    if (status === "confirmada" || status === "descartada") {
+      items.push({
+        key: `n-${notification.id}`,
+        kind: "actualizacion",
+        title: "Actualización de estado",
+        text: `Tu coincidencia${percentage !== undefined ? ` del ${percentage}%` : ""} ahora está ${status}.`,
+        date: notification.createdAt,
+        dot: notification.isRead ? "gray" : "orange",
+        notificationId: notification.id,
+        matchId: notification.match?.id,
+      });
+    } else {
+      items.push({
+        key: `n-${notification.id}`,
+        kind: "coincidencia",
+        title: "Nueva coincidencia encontrada",
+        text: notification.message,
+        date: notification.createdAt,
+        dot: notification.isRead ? "gray" : "orange",
+        notificationId: notification.id,
+        matchId: notification.match?.id,
+      });
+    }
+  }
+
+  for (const clue of clues) {
+    if (!myReportIds.has(clue.report.id)) continue;
+    items.push({
+      key: `c-${clue.id}`,
+      kind: "avistamiento",
+      title: "Nuevo avistamiento",
+      text: `Se registró un avistamiento cerca de ${clue.location}.`,
+      date: clue.createdAt,
+      dot: "orange",
+      href: `/avistamientos/${clue.id}`,
+    });
+  }
+
+  items.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  const visible = selected ? items.filter((item) => item.kind === KIND_BY_FILTER[selected]) : items;
 
   return (
-    <main>
-      <h1>Avisos</h1>
-      <p className="muted">Mantente al tanto de las novedades sobre tus reportes.</p>
-
-      <FilterLinks
-        label="Filtrar avisos"
-        options={[
-          { label: "Todas", href: "/avisos", active: !selected },
-          { label: "Sin leer", href: "/avisos?filtro=sinleer", active: selected === "sinleer" },
-          { label: "Leídas", href: "/avisos?filtro=leidas", active: selected === "leidas" },
-        ]}
+    <main className="feed-page screen-page">
+      <PageBanner
+        className="screen-banner"
+        title={
+          <>
+            <span className="only-desktop">Avisos</span>
+            <span className="only-mobile">Notificaciones</span>
+          </>
+        }
+        subtitle="Mantente al tanto de las novedades sobre tus reportes y la comunidad."
+        image={{ src: "/images/avisos/banner.png", width: 620, height: 330 }}
       />
 
-      {notifications === null && <AlertMessage message="No se pudieron consultar los avisos." />}
-      {visible?.length === 0 && <EmptyState message="No hay avisos para mostrar." />}
+      <div className="feed-container screen notice-screen">
+        <nav className="filters notice-filters" aria-label="Filtrar avisos">
+          {FILTERS.map((filter) => {
+            const active = filter.value === selected;
+            return (
+              <Link
+                key={filter.href}
+                href={filter.href}
+                aria-current={active ? "page" : undefined}
+                className={`filter ${active ? "filter-active" : ""} ${filter.className}`}
+              >
+                <span className="only-desktop">{filter.desktop}</span>
+                <span className="only-mobile">{filter.mobile}</span>
+              </Link>
+            );
+          })}
+        </nav>
 
-      {visible && visible.length > 0 && (
-        <ul className="match-list">
-          {visible.map((notification) => (
-            <li key={notification.id} className="match-card">
-              <form action={openNotification}>
-                <input type="hidden" name="notificationId" value={notification.id} />
-                <input type="hidden" name="matchId" value={notification.match?.id ?? ""} />
-                <button type="submit" className="btn-link">
-                  {notification.isRead ? "" : "● "}
-                  Nueva coincidencia encontrada
-                </button>
-              </form>
-              <p>{notification.message}</p>
-              <p className="muted">{timeAgo(notification.createdAt)}</p>
-            </li>
-          ))}
-        </ul>
-      )}
+        {notifications === null && <AlertMessage message="No se pudieron consultar los avisos." />}
+        {notifications !== null && visible.length === 0 && (
+          <EmptyState message="No hay avisos para mostrar." />
+        )}
+
+        {visible.length > 0 && (
+          <ul className="notice-list">
+            {visible.map((item) => (
+              <li key={item.key}>
+                {item.notificationId ? (
+                  <form action={openNotification}>
+                    <input type="hidden" name="notificationId" value={item.notificationId} />
+                    <input type="hidden" name="matchId" value={item.matchId ?? ""} />
+                    <button type="submit" className="notice-card">
+                      <NoticeBody item={item} />
+                    </button>
+                  </form>
+                ) : (
+                  <Link href={item.href ?? "/avisos"} className="notice-card">
+                    <NoticeBody item={item} />
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <Image
+          src="/images/avisos/loro.png"
+          alt=""
+          width={480}
+          height={600}
+          className="notice-hero"
+        />
+      </div>
     </main>
   );
 }
