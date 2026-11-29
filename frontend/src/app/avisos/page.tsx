@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -23,18 +24,49 @@ type NoticeItem = {
   href?: string;
 };
 
+feature/frontend-states
+
+develop
 async function openNotification(formData: FormData) {
   "use server";
 
-  const notificationId = Number(formData.get("notificationId"));
+  const notificationId = Number(
+    formData.get("notificationId")
+  );
   const matchId = Number(formData.get("matchId"));
-  if (!Number.isSafeInteger(notificationId) || notificationId < 1) redirect("/avisos");
 
-  const response = await apiFetch(`/notifications/${notificationId}/read`, { method: "PATCH" });
-  if (response?.status === 401) redirect("/login");
+  if (!Number.isSafeInteger(notificationId) || notificationId < 1) {
+    redirect("/avisos");
+  }
 
+  // Marcamos la notificación como leída en el backend
+  const response = await apiFetch(
+    `/notifications/${notificationId}/read`,
+    { method: "PATCH" }
+  );
+
+  if (response?.status === 401) {
+    redirect("/login");
+  }
+
+  // Solo actualizamos el contador si el backend confirmó el cambio
+  if (!response?.ok) {
+    redirect("/avisos");
+  }
+
+  // Actualizamos la información del layout desde el servidor
+  revalidatePath("/", "layout");
+
+  // Navegamos al detalle correspondiente
+  if (Number.isSafeInteger(matchId) && matchId > 0) {
+    redirect(`/coincidencias/${matchId}`);
+  }
+
+feature/frontend-states
   if (Number.isSafeInteger(matchId) && matchId > 0) redirect(`/coincidencias/${matchId}`);
   redirect("/avisos?notice=leido");
+  redirect("/avisos");
+develop
 }
 
 function MegaphoneIcon() {
