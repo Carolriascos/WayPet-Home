@@ -238,7 +238,7 @@ export default async function NoticesPage({ searchParams }: NoticesPageProps) {
   const visible = selected ? items.filter((item) => item.kind === KIND_BY_FILTER[selected]) : items;
 
   return (
-    <main className="feed-page screen-page">
+    <main className="feed-page screen-page notice-page">
       <PageBanner
         className="screen-banner"
         title={
@@ -296,15 +296,15 @@ export default async function NoticesPage({ searchParams }: NoticesPageProps) {
             ))}
           </ul>
         )}
-
-        <Image
-          src="/images/avisos/loro.png"
-          alt=""
-          width={480}
-          height={600}
-          className="notice-hero"
-        />
       </div>
+
+      <Image
+        src="/images/avisos/loro.png"
+        alt=""
+        width={411}
+        height={548}
+        className="notice-hero"
+      />
     </main>
   );
 }
