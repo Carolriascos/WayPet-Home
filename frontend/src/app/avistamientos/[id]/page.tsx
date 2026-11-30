@@ -1,6 +1,11 @@
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
+<<<<<<< Updated upstream
+=======
+import { getCurrentUser } from "@/lib/waypet-api";
+import { deleteClueAction } from "@/app/actions/clues-management";
+>>>>>>> Stashed changes
 import { AlertMessage, StatusTag } from "@/components/ui/ui";
 import { apiFetch } from "@/lib/waypet-api";
 import type { Clue } from "@/types/clue";
@@ -44,6 +49,10 @@ export default async function AvistamientoDetallePage({
 }: DetailPageProps) {
   const { id } = await params;
   const { notice } = await searchParams;
+<<<<<<< Updated upstream
+=======
+  const currentUser = await getCurrentUser();
+>>>>>>> Stashed changes
 
   const clueId = Number(id);
 
@@ -73,6 +82,11 @@ export default async function AvistamientoDetallePage({
 
   const pet = clue.report.pet;
   const photo = getPhotoUrl(clue.photoUrl || pet.photoUrl);
+<<<<<<< Updated upstream
+=======
+  const canManage = Boolean(currentUser && (currentUser.role === "administrador" || currentUser.id === clue.userId));
+  const localDate = new Date(new Date(clue.sightedAt).getTime() - 5 * 60 * 60 * 1000).toISOString().slice(0, 16);
+>>>>>>> Stashed changes
 
   return (
     <main className={styles.page}>
@@ -80,12 +94,19 @@ export default async function AvistamientoDetallePage({
         ← Volver a avistamientos
       </Link>
 
+<<<<<<< Updated upstream
       {notice === "creado" && (
         <AlertMessage
           tone="info"
           message="¡El avistamiento se registró correctamente!"
         />
       )}
+=======
+      {notice === "creado" && <AlertMessage tone="info" message="¡El avistamiento se registró correctamente!" />}
+      {notice === "actualizado" && <AlertMessage tone="info" message="El avistamiento se actualizó correctamente." />}
+      {notice === "error-eliminar" && <AlertMessage message="No se pudo eliminar el avistamiento. Verifica tus permisos e inténtalo nuevamente." />}
+      {notice === "error-editar" && <AlertMessage message="No se pudo actualizar el avistamiento. Revisa los datos y tus permisos." />}
+>>>>>>> Stashed changes
 
       <header className={styles.header}>
         <div>
@@ -167,6 +188,38 @@ export default async function AvistamientoDetallePage({
             </div>
           </section>
 
+<<<<<<< Updated upstream
+=======
+          {canManage && (
+            <section className={styles.card}>
+              <h2>Administrar avistamiento</h2>
+              <form action={async (formData) => {
+                "use server";
+                const { updateClueAction } = await import("@/app/actions/clues-management");
+                const result = await updateClueAction({ error: "" }, formData);
+                if (result.error) {
+                  const { redirect } = await import("next/navigation");
+                  redirect(`/avistamientos/${clue.id}?notice=error-editar`);
+                }
+              }}>
+                <input type="hidden" name="id" value={clue.id} />
+                <label htmlFor="edit-location">Ubicación</label>
+                <input id="edit-location" name="location" defaultValue={clue.location} minLength={3} maxLength={200} required />
+                <label htmlFor="edit-sightedAt">Fecha y hora</label>
+                <input id="edit-sightedAt" name="sightedAt" type="datetime-local" defaultValue={localDate} required />
+                <label htmlFor="edit-description">Descripción</label>
+                <textarea id="edit-description" name="description" defaultValue={clue.description} minLength={10} maxLength={500} required />
+                <button type="submit">Guardar cambios</button>
+              </form>
+              <form action={deleteClueAction}>
+                <input type="hidden" name="id" value={clue.id} />
+                <button type="submit" formAction={deleteClueAction}>Eliminar avistamiento</button>
+              </form>
+              <p>Solo quien creó el avistamiento o un administrador puede modificarlo o eliminarlo.</p>
+            </section>
+          )}
+
+>>>>>>> Stashed changes
           <section className={styles.reportCard}>
             <h2>Reporte relacionado</h2>
 
