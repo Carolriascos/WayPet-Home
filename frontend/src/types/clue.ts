@@ -13,6 +13,7 @@ export type ClueReport = {
 
 export type Clue = {
   id: number;
+  userId: number | null;
   description: string;
   location: string;
   sightedAt: string;

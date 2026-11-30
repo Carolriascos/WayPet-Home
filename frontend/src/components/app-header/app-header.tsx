@@ -4,10 +4,9 @@ import NavLinks from "./nav-links";
 
 type AppHeaderProps = {
   user: { id: number; email: string; role: string } | null;
-  unreadCount?: number;
 };
 
-export default function AppHeader({ user, unreadCount = 0 }: AppHeaderProps) {
+export default function AppHeader({ user }: AppHeaderProps) {
   return (
     <header className="site-header">
       <Link href="/" className="brand" aria-label="WayPet Home">

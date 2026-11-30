@@ -29,10 +29,7 @@ export default async function RootLayout({
 }: {
   children: ReactNode;
 }) {
-  // Obtenemos la sesión desde el servidor.
   const user = await getCurrentUser();
-
-  // Consultamos los avisos sin leer del usuario.
   const unreadCount = user ? await getUnreadCount() : 0;
 
   return (
@@ -42,10 +39,7 @@ export default async function RootLayout({
           initialRole={user?.role ?? null}
           initialUnreadCount={unreadCount}
         >
-          <AppHeader
-            user={user}
-            unreadCount={unreadCount}
-          />
+          <AppHeader user={user} />
 
           {children}
 
