@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { apiFetchSafe } from "@/lib/waypet-api";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 export type ClueFormState = {
   error: string;
@@ -12,25 +13,20 @@ function text(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
 }
 
+
 async function readApiError(response: Response | null): Promise<string> {
   if (!response) {
     return "No fue posible conectar con el servidor.";
   }
 
-  const data = (await response.json().catch(() => null)) as {
-    message?: string | string[];
-  } | null;
+  const data: unknown = await response.json().catch(() => null);
 
-  if (Array.isArray(data?.message)) {
-    return data.message.join(", ");
-  }
-
-  if (typeof data?.message === "string") {
-    return data.message;
-  }
-
-  return "No se pudo guardar el avistamiento.";
+  return getApiErrorMessage(
+    data,
+    "No se pudo guardar el avistamiento."
+  );
 }
+
 
 export async function createClueAction(
   _prevState: ClueFormState,
