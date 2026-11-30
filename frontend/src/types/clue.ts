@@ -13,6 +13,10 @@ export type ClueReport = {
 
 export type Clue = {
   id: number;
+<<<<<<< Updated upstream
+=======
+  userId?: number;
+>>>>>>> Stashed changes
   description: string;
   location: string;
   sightedAt: string;
