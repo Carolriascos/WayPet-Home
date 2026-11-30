@@ -5,7 +5,6 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from './../src/app.module';
 
-
 describe('Reportes (integración)', () => {
   let app: INestApplication;
   let http: ReturnType<typeof request>;

@@ -1,4 +1,3 @@
-
 import {
   BadRequestException,
   Body,
@@ -15,8 +14,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
-import { extname, join } from 'path';
-import { randomUUID } from 'crypto';
+import { join } from 'path';
 import { mkdirSync } from 'fs';
 import { CluesService } from './clues.service';
 import { ClueEntity } from './entities/clue.entity';
@@ -33,7 +31,8 @@ export class CluesController {
   constructor(private readonly cluesService: CluesService) {}
 
   private toSafeResponse(clue: ClueEntity) {
-    const { user: _user, ...safeClue } = clue;
+    const { user, ...safeClue } = clue;
+    void user;
     return safeClue;
   }
 
@@ -43,23 +42,18 @@ export class CluesController {
     FileInterceptor('photo', {
       storage: diskStorage({
         destination: (_req, _file, callback) => {
-  const uploadDir = join(__dirname, '..', '..', 'uploads', 'clues');
+          const uploadDir = join(__dirname, '..', '..', 'uploads', 'clues');
 
-  mkdirSync(uploadDir, { recursive: true });
+          mkdirSync(uploadDir, { recursive: true });
 
-  callback(null, uploadDir);
-},
+          callback(null, uploadDir);
+        },
       }),
       limits: {
         fileSize: 5 * 1024 * 1024,
       },
       fileFilter: (_req, file, callback) => {
-        const allowed = [
-          'image/jpeg',
-          'image/png',
-          'image/webp',
-          'image/gif',
-        ];
+        const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
         if (!allowed.includes(file.mimetype)) {
           return callback(
@@ -82,9 +76,7 @@ export class CluesController {
     const clue = await this.cluesService.create(
       {
         ...dto,
-        photoUrl: file
-          ? `/uploads/clues/${file.filename}`
-          : dto.photoUrl,
+        photoUrl: file ? `/uploads/clues/${file.filename}` : dto.photoUrl,
       },
       user,
     );
@@ -118,10 +110,7 @@ export class CluesController {
 
   @Delete(':id')
   @Roles('usuario', 'administrador')
-  remove(
-    @Param('id', ParseIntPipe) id: number,
-    @CurrentUser() user: AuthUser,
-  ) {
+  remove(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
     return this.cluesService.remove(id, user);
   }
 }
