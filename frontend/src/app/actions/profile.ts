@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { apiFetchSafe } from "@/lib/waypet-api";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 export type ProfileActionState = {
   error: string;
@@ -61,14 +62,13 @@ export async function updateProfileAction(
     if (response.status === 409) {
       return { error: "Este correo ya está registrado por otra cuenta." };
     }
-
-    const data = (await response.json().catch(() => null)) as {
-      message?: string | string[];
-    } | null;
-
-    if (Array.isArray(data?.message)) return { error: data.message.join(", ") };
-    if (data?.message) return { error: data.message };
-    return { error: "No se pudo guardar el perfil. Inténtalo nuevamente." };
+      const data: unknown = await response.json().catch(() => null);
+      return {
+        error: getApiErrorMessage(
+          data,
+          "No se pudo guardar el perfil. Inténtalo nuevamente."
+        ),
+      };
   }
 
   revalidatePath("/", "layout");

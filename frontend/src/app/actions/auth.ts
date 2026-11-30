@@ -7,6 +7,7 @@ import {
   AUTH_COOKIE_NAME,
   AUTH_COOKIE_OPTIONS,
 } from "@/lib/waypet-api";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 type AuthActionState = {
   error: string;
@@ -24,16 +25,7 @@ async function getApiError(response: Response): Promise<string> {
   if (response.status === 409) {
     return "Este correo ya está registrado.";
   }
-
-  if (Array.isArray(data?.message)) {
-    return data.message.join(", ");
-  }
-
-  if (data?.message) {
-    return data.message;
-  }
-
-  return "Ocurrió un error. Inténtalo nuevamente.";
+  return getApiErrorMessage(data);
 }
 
 // LOGIN

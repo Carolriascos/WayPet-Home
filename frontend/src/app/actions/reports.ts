@@ -7,25 +7,27 @@ import {
   SIZE_OPTIONS,
   buildCharacteristics,
 } from "@/lib/report-options";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 export type ReportFormState = {
   error: string;
   values: Record<string, string>;
 };
 
+
 async function readApiError(response: Response | null): Promise<string> {
   if (!response) {
     return "No fue posible conectar con el servidor. Inténtalo nuevamente.";
   }
 
-  const data = (await response.json().catch(() => null)) as {
-    message?: string | string[];
-  } | null;
+  const data: unknown = await response.json().catch(() => null);
 
-  if (Array.isArray(data?.message)) return data.message.join(", ");
-  if (typeof data?.message === "string") return data.message;
-  return "No se pudo guardar el reporte. Inténtalo nuevamente.";
+  return getApiErrorMessage(
+    data,
+    "No se pudo guardar el reporte. Inténtalo nuevamente."
+  );
 }
+
 
 function text(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
