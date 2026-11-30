@@ -32,12 +32,8 @@ export class CluesController {
 
   private toSafeResponse(clue: ClueEntity) {
     const { user, ...safeClue } = clue;
-<<<<<<< Updated upstream
     void user;
     return safeClue;
-=======
-    return { ...safeClue, userId: user?.id ?? null };
->>>>>>> Stashed changes
   }
 
   @Post()
@@ -90,9 +86,8 @@ export class CluesController {
 
   @Get()
   @Roles('usuario', 'administrador')
-  async findAll() {
-    const clues = await this.cluesService.findAll();
-    return clues.map((clue) => this.toSafeResponse(clue));
+  findAll() {
+    return this.cluesService.findAll();
   }
 
   @Get(':id')

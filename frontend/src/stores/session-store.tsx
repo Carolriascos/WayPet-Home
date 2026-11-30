@@ -20,10 +20,6 @@ type SessionStore = SessionData & {
   setRole: (role: string | null) => void;
   setUnreadCount: (count: number) => void;
   decrementUnreadCount: () => void;
-<<<<<<< Updated upstream
-=======
-  incrementUnreadCount: () => void;
->>>>>>> Stashed changes
   syncFromServer: (
     role: string | null,
     unreadCount: number
@@ -39,31 +35,17 @@ function createSessionStore(initial: SessionData) {
     setRole: (role) => set({ role }),
 
     setUnreadCount: (count) =>
-<<<<<<< Updated upstream
       set({ unreadCount: Math.max(0, count) }),
-=======
-      set({ unreadCount: Math.max(0, Math.floor(Number.isFinite(count) ? count : 0)) }),
->>>>>>> Stashed changes
 
     decrementUnreadCount: () =>
       set((state) => ({
         unreadCount: Math.max(0, state.unreadCount - 1),
       })),
 
-<<<<<<< Updated upstream
     syncFromServer: (role, unreadCount) =>
       set({
         role,
         unreadCount: Math.max(0, unreadCount),
-=======
-    incrementUnreadCount: () =>
-      set((state) => ({ unreadCount: state.unreadCount + 1 })),
-
-    syncFromServer: (role, unreadCount) =>
-      set({
-        role,
-        unreadCount: Math.max(0, Math.floor(Number.isFinite(unreadCount) ? unreadCount : 0)),
->>>>>>> Stashed changes
       }),
 
     reset: () =>
