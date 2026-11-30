@@ -1,3 +1,4 @@
+
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -12,6 +13,8 @@ export type AuthUser = {
 };
 
 const API_URL = process.env.WAYPET_API_URL?.replace(/\/$/, "");
+const API_TIMEOUT_MS = 90_000;
+
 export const AUTH_COOKIE_NAME = "waypet_token";
 
 export const AUTH_COOKIE_OPTIONS = {
@@ -24,7 +27,7 @@ export const AUTH_COOKIE_OPTIONS = {
 
 export async function getToken(): Promise<string | null> {
   const cookieStore = await cookies();
- return cookieStore.get(AUTH_COOKIE_NAME)?.value ?? null;
+  return cookieStore.get(AUTH_COOKIE_NAME)?.value ?? null;
 }
 
 export async function requireToken(): Promise<string> {
@@ -45,6 +48,33 @@ function getApiUrl(path: string): string {
   return `${API_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+// Limita a 90 segundos la espera de una respuesta del backend.
+async function fetchWithTimeout(
+  url: string,
+  options: RequestInit = {}
+): Promise<Response> {
+  const timeoutSignal = AbortSignal.timeout(API_TIMEOUT_MS);
+
+  const signal = options.signal
+    ? AbortSignal.any([options.signal, timeoutSignal])
+    : timeoutSignal;
+
+  try {
+    return await fetch(url, {
+      ...options,
+      signal,
+    });
+  } catch (error) {
+    if (timeoutSignal.aborted) {
+      throw new Error(
+        "El servidor está tardando demasiado en responder. Inténtalo nuevamente en un momento."
+      );
+    }
+
+    throw error;
+  }
+}
+
 export async function apiFetch(
   path: string,
   options: RequestInit = {}
@@ -54,7 +84,7 @@ export async function apiFetch(
   const headers = new Headers(options.headers);
   headers.set("Authorization", `Bearer ${token}`);
 
-  const response = await fetch(getApiUrl(path), {
+  const response = await fetchWithTimeout(getApiUrl(path), {
     ...options,
     headers,
     cache: "no-store",
@@ -66,6 +96,7 @@ export async function apiFetch(
 
   return response;
 }
+
 export async function apiFetchSafe(
   path: string,
   options: RequestInit = {}
@@ -73,10 +104,12 @@ export async function apiFetchSafe(
   const token = await requireToken();
 
   let response: Response;
+
   try {
     const headers = new Headers(options.headers);
     headers.set("Authorization", `Bearer ${token}`);
-    response = await fetch(getApiUrl(path), {
+
+    response = await fetchWithTimeout(getApiUrl(path), {
       ...options,
       headers,
       cache: "no-store",
@@ -106,7 +139,7 @@ export async function apiFetchOptional(
     const headers = new Headers(options.headers);
     headers.set("Authorization", `Bearer ${token}`);
 
-    const response = await fetch(getApiUrl(path), {
+    const response = await fetchWithTimeout(getApiUrl(path), {
       ...options,
       headers,
       cache: "no-store",
