@@ -4,7 +4,10 @@ import { redirect } from "next/navigation";
 
 export type AuthUser = {
   id: number;
+  name?: string;
   email: string;
+  phone?: string;
+  description?: string | null;
   role: "usuario" | "administrador";
 };
 

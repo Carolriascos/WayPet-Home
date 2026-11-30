@@ -213,6 +213,7 @@ CREATE TABLE public.users (
     email character varying(200) NOT NULL,
     password_hash character varying(200) NOT NULL,
     phone character varying(20) NOT NULL,
+    description character varying(300),
     role character varying(20) DEFAULT 'usuario'::character varying NOT NULL,
     created_at timestamp without time zone DEFAULT now() NOT NULL
 );

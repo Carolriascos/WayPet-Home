@@ -11,7 +11,7 @@ export default function AppHeader({ user, unreadCount = 0 }: AppHeaderProps) {
   return (
     <header className="site-header">
       <Link href="/" className="brand" aria-label="WayPet Home">
-        <Image src="/images/logo.png" alt="WayPet Home" width={165} height={42} priority />
+        <Image src="/images/auth/logo.png" alt="WayPet Home" width={165} height={42} priority />
       </Link>
       {user ? (
         <>
