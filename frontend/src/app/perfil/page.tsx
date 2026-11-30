@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { AlertMessage } from "@/components/ui/ui";
 import { getCurrentUser } from "@/lib/waypet-api";
 import styles from "./page.module.css";
+import { logoutAction } from "@/app/actions/auth";
 
 type PerfilPageProps = {
   searchParams: Promise<{ actualizado?: string }>;
@@ -78,6 +79,12 @@ export default async function PerfilPage({ searchParams }: PerfilPageProps) {
           </div>
         </div>
       </section>
+
+      <form action={logoutAction} className={styles.logoutForm}>
+        <button type="submit" className={styles.logoutButton}>
+          Cerrar sesión
+        </button>
+      </form>
     </main>
   );
 }

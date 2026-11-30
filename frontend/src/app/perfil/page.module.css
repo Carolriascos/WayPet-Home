@@ -168,3 +168,23 @@
     gap: 12px;
   }
 }
+.logoutForm {
+  margin-top: 22px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.logoutButton {
+  border: 1px solid #7952b3;
+  background: #fff;
+  color: #6b419f;
+  border-radius: 12px;
+  padding: 12px 20px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logoutButton:hover {
+  background: #f0e8ff;
+}

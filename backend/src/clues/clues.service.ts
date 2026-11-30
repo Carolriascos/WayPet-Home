@@ -59,9 +59,8 @@ export class CluesService {
   async findAll(): Promise<ClueEntity[]> {
     return this.cluesRepository.find({
       relations: {
-        report: {
-          pet: true,
-        },
+        report: { pet: true },
+        user: true,
       },
       order: { createdAt: 'DESC' },
     });

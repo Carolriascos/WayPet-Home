@@ -1,8 +1,8 @@
-import { revalidatePath } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageBanner } from "@/components/page-banner/page-banner";
+import { NotificationButton } from "./notification-button";
 import { AlertMessage, EmptyState } from "@/components/ui/ui";
 import { timeAgoLong } from "@/lib/time";
 import { apiFetch } from "@/lib/waypet-api";
@@ -23,45 +23,6 @@ type NoticeItem = {
   matchId?: number;
   href?: string;
 };
-
-// Marca el aviso como leído y lleva al detalle de su coincidencia
-async function openNotification(formData: FormData) {
-  "use server";
-
-  const notificationId = Number(
-    formData.get("notificationId")
-  );
-  const matchId = Number(formData.get("matchId"));
-
-  if (!Number.isSafeInteger(notificationId) || notificationId < 1) {
-    redirect("/avisos");
-  }
-
-  // Marcamos la notificación como leída en el backend
-  const response = await apiFetch(
-    `/notifications/${notificationId}/read`,
-    { method: "PATCH" }
-  );
-
-  if (response?.status === 401) {
-    redirect("/login");
-  }
-
-  // Solo actualizamos el contador si el backend confirmó el cambio
-  if (!response?.ok) {
-    redirect("/avisos");
-  }
-
-  // Actualizamos la información del layout desde el servidor
-  revalidatePath("/", "layout");
-
-  // Navegamos al detalle correspondiente
-  if (Number.isSafeInteger(matchId) && matchId > 0) {
-    redirect(`/coincidencias/${matchId}`);
-  }
-
-  redirect("/avisos?notice=leido");
-}
 
 function MegaphoneIcon() {
   return (
@@ -228,7 +189,7 @@ export default async function NoticesPage({ searchParams }: NoticesPageProps) {
       title: "Nuevo avistamiento",
       text: `Se registró un avistamiento cerca de ${clue.location}.`,
       date: clue.createdAt,
-      dot: "orange",
+      dot: "gray",
       href: `/avistamientos/${clue.id}`,
     });
   }
@@ -280,13 +241,13 @@ export default async function NoticesPage({ searchParams }: NoticesPageProps) {
             {visible.map((item) => (
               <li key={item.key}>
                 {item.notificationId ? (
-                  <form action={openNotification}>
-                    <input type="hidden" name="notificationId" value={item.notificationId} />
-                    <input type="hidden" name="matchId" value={item.matchId ?? ""} />
-                    <button type="submit" className="notice-card">
-                      <NoticeBody item={item} />
-                    </button>
-                  </form>
+                  <NotificationButton
+                    notificationId={item.notificationId}
+                    href={item.matchId ? `/coincidencias/${item.matchId}` : "/avisos?notice=leido"}
+                    isRead={item.dot !== "orange"}
+                  >
+                    <NoticeBody item={item} />
+                  </NotificationButton>
                 ) : (
                   <Link href={item.href ?? "/avisos"} className="notice-card">
                     <NoticeBody item={item} />

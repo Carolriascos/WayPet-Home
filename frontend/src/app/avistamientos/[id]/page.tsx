@@ -1,6 +1,8 @@
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getCurrentUser } from "@/lib/waypet-api";
+import { EditClueForm, DeleteClueForm } from "./manage-clue-forms";
 import { AlertMessage, StatusTag } from "@/components/ui/ui";
 import { apiFetch } from "@/lib/waypet-api";
 import type { Clue } from "@/types/clue";
@@ -44,6 +46,7 @@ export default async function AvistamientoDetallePage({
 }: DetailPageProps) {
   const { id } = await params;
   const { notice } = await searchParams;
+  const currentUser = await getCurrentUser();
 
   const clueId = Number(id);
 
@@ -73,6 +76,14 @@ export default async function AvistamientoDetallePage({
 
   const pet = clue.report.pet;
   const photo = getPhotoUrl(clue.photoUrl || pet.photoUrl);
+  const canManage = Boolean(
+    currentUser &&
+      (currentUser.role === "administrador" || currentUser.id === clue.userId),
+  );
+  // Colombia usa UTC-5 todo el año; el input datetime-local necesita hora local.
+  const localDate = new Date(
+    new Date(clue.sightedAt).getTime() - 5 * 60 * 60 * 1000,
+  ).toISOString().slice(0, 16);
 
   return (
     <main className={styles.page}>
@@ -80,12 +91,10 @@ export default async function AvistamientoDetallePage({
         ← Volver a avistamientos
       </Link>
 
-      {notice === "creado" && (
-        <AlertMessage
-          tone="info"
-          message="¡El avistamiento se registró correctamente!"
-        />
-      )}
+      {notice === "creado" && <AlertMessage tone="info" message="¡El avistamiento se registró correctamente!" />}
+      {notice === "actualizado" && <AlertMessage tone="info" message="El avistamiento se actualizó correctamente." />}
+      {notice === "error-eliminar" && <AlertMessage message="No se pudo eliminar el avistamiento. Verifica tus permisos e inténtalo nuevamente." />}
+      {notice === "error-editar" && <AlertMessage message="No se pudo actualizar el avistamiento. Revisa los datos y tus permisos." />}
 
       <header className={styles.header}>
         <div>
@@ -166,6 +175,22 @@ export default async function AvistamientoDetallePage({
               <strong>{pet.sex}</strong>
             </div>
           </section>
+
+          {canManage && (
+            <section className={styles.card}>
+              <h2>Administrar avistamiento</h2>
+              <EditClueForm
+                id={clue.id}
+                location={clue.location}
+                description={clue.description}
+                localDate={localDate}
+              />
+              <DeleteClueForm id={clue.id} />
+              <p className={styles.permissionHelp}>
+                Solo el autor o un administrador puede editar o eliminar este avistamiento.
+              </p>
+            </section>
+          )}
 
           <section className={styles.reportCard}>
             <h2>Reporte relacionado</h2>
