@@ -3,6 +3,13 @@ import { CluesController } from './clues.controller';
 import { CluesService } from './clues.service';
 import { ClueEntity } from './entities/clue.entity';
 
+jest.mock('../auth/guards/jwt-auth.guard', () => ({
+  JwtAuthGuard: class MockJwtAuthGuard {
+    canActivate() {
+      return true;
+    }
+  },
+}));
 describe('CluesController: respuesta pública', () => {
   it('devuelve userId para permisos visuales sin exponer datos privados del usuario', async () => {
     const clue = {
