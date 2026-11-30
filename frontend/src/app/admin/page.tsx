@@ -191,13 +191,12 @@ export default async function AdminPage({
                     <td data-label="Mascota">
                       <div className={styles.petCell}>
                         {report.pet.photoUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
+                          <Image
                             src={report.pet.photoUrl}
-                            alt={
-                              report.pet.name ??
-                              report.pet.breed
-                            }
+                            alt={report.pet.name ?? report.pet.breed}
+                            width={65}
+                            height={65}
+                            sizes="(max-width: 768px) 52px, 65px"
                             className={styles.petImage}
                           />
                         ) : (
