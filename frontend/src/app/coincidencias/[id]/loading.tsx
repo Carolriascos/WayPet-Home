@@ -9,7 +9,7 @@ export default function Loading() {
         className="screen-banner"
         title="Detalles de la coincidencia"
         subtitle="Cargando los datos de la coincidencia…"
-        image={{ src: "/images/coincidencias/banner.png", width: 520, height: 330 }}
+      image={{ src: "/images/coincidencias/banner.png", width: 719, height: 293 }}
       />
       <div className="feed-container screen">
         <p role="status" style={{ position: "absolute", left: "-9999px" }}>

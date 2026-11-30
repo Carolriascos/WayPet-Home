@@ -102,7 +102,7 @@ function DetailBanner() {
           </span>
         </>
       }
-      image={{ src: "/images/coincidencias/banner.png", width: 520, height: 330 }}
+      image={{ src: "/images/coincidencias/banner.png", width: 719, height: 293 }}
     />
   );
 }

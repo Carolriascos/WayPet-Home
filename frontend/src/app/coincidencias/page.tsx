@@ -95,7 +95,7 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
         className="screen-banner"
         title="Coincidencias"
         subtitle="Comparamos tu reporte con mascotas encontradas para acercarte a un posible reencuentro."
-        image={{ src: "/images/coincidencias/banner.png", width: 520, height: 330 }}
+        image={{ src: "/images/coincidencias/banner.png", width: 719, height: 293 }}
       />
 
       <div className="feed-container screen">

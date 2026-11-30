@@ -159,8 +159,8 @@
 .detail-actions .btn-outline { background: transparent; color: var(--color-dark); border: 1.5px solid var(--color-dark); }
 .detail-hero-image { position: absolute; right: 1.5rem; bottom: 0; width: min(360px, 32vw); height: auto; }
 
-.notice-screen { position: relative; min-height: 560px; padding-bottom: 0; }
-.screen-page .notice-filters { margin: 2rem 0 3rem; gap: 1rem; }
+.notice-page { position: relative; overflow: hidden; }
+.notice-screen { min-height: 460px; padding-bottom: 0; }.screen-page .notice-filters { margin: 2rem 0 3rem; gap: 1rem; }
 .notice-filters .filter { padding: 0.55rem 1.75rem; font-weight: 500; }
 .notice-list { display: grid; gap: 1.25rem; max-width: 800px; margin: 0 0 3rem; padding: 0; list-style: none; position: relative; z-index: 1; }
 .notice-card {
@@ -190,7 +190,7 @@
 .notice-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pill-active, #f5a00f); }
 .notice-dot-read { background: #cfcfcf; }
 .notice-chevron { margin-left: 0.5rem; font-size: 2.4rem; color: #666; line-height: 1; }
-.notice-hero { position: absolute; right: 0; bottom: 0; width: min(380px, 30vw); height: auto; pointer-events: none; }
+.notice-hero { position: absolute; right: 0; bottom: 0; width: clamp(170px, 14vw, 240px); height: auto; pointer-events: none; }             
 
 @media (max-width: 1024px) {
   .detail-hero-image { display: none; }
@@ -279,7 +279,7 @@
   .detail-actions button,
   .detail-actions .btn-whatsapp { width: 100%; max-width: 260px; padding: 0.8rem 1.5rem; font-size: 1rem; }
 
-  .notice-screen { min-height: 0; padding-bottom: 15rem; }
+.notice-screen { min-height: 0; padding-bottom: 17rem; }
   .notice-list { margin-bottom: 0; }
   .notice-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1.25rem 0; }
   .notice-filters .filter { padding: 0.6rem 0.5rem; background: #333; }
@@ -295,7 +295,7 @@
   .notice-time-desktop,
   .notice-dot { display: none; }
   .notice-chevron { margin: 0; color: #333; }
-  .notice-hero { right: -1rem; bottom: 0; width: 62vw; max-width: 300px; }
+.notice-hero { right: -1rem; bottom: 0; width: 42vw; max-width: 200px; }
 
   .bottom-nav { align-items: flex-end; padding: 0.4rem 0.25rem 0.5rem; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06); border-top: none; }
   .bottom-nav .bn-link { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.7rem; font-weight: 600; color: #6b6b6b; }
