@@ -24,6 +24,9 @@ export class UserEntity {
   @Column({ length: 20 })
   phone!: string;
 
+  @Column({ type: 'varchar', length: 300, nullable: true })
+  description!: string | null;
+
   @Column({ type: 'varchar', length: 20, default: 'usuario' })
   role!: 'usuario' | 'administrador';
 

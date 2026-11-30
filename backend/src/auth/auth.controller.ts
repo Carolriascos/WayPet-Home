@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Patch,
   Post,
   Req,
   UseGuards,
@@ -12,6 +13,7 @@ import {
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 
 const requestValidationPipe = new ValidationPipe({
@@ -37,7 +39,16 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(JwtAuthGuard) // Aqui le decimos que para acceder a este endpoint se necesita un token valido
-  me(@Req() request: { user: { id: number; email: string; role: string } }) {
-    return request.user;
+  me(@Req() request: { user: { id: number } }) {
+    return this.authService.getProfile(request.user.id);
+  }
+
+  @Patch('me')
+  @UseGuards(JwtAuthGuard)
+  updateMe(
+    @Req() request: { user: { id: number } },
+    @Body(requestValidationPipe) dto: UpdateProfileDto,
+  ) {
+    return this.authService.updateProfile(request.user.id, dto);
   }
 }

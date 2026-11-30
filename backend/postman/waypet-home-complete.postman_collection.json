@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "a8a7a6a8-b5f6-430f-a2f6-aed7c5184fb5",
-    "name": "WayPet Home - Matches y Notifications",
+    "name": "WayPet Home - API completa (avistamientos, matches, avisos y permisos)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "58042114",
     "_collection_link": "https://go.postman.co/collection/58042114-a8a7a6a8-b5f6-430f-a2f6-aed7c5184fb5?source=collection_link"
@@ -72,6 +72,15 @@
               "pm.collectionVariables.set(\"tokenA\", pm.response.json().access_token);"
             ]
           }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) { const data = pm.response.json(); pm.collectionVariables.set(\"tokenA\", data.access_token); pm.collectionVariables.set(\"token\", data.access_token); }"
+            ]
+          }
         }
       ],
       "request": {
@@ -108,6 +117,15 @@
             "type": "text/javascript",
             "exec": [
               "pm.collectionVariables.set(\"tokenB\", pm.response.json().access_token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) { const data = pm.response.json(); pm.collectionVariables.set(\"tokenB\", data.access_token); pm.collectionVariables.set(\"otherUserToken\", data.access_token); }"
             ]
           }
         }
@@ -733,6 +751,15 @@
               "\r\nif (pm.response.code === 201) {\r\n  const clue = pm.response.json();\r\n  pm.collectionVariables.set(\"clueId\", clue.id);\r\n}\r\n"
             ]
           }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Pista creada por Ana\", function () { pm.response.to.have.status(201); });"
+            ]
+          }
         }
       ],
       "request": {
@@ -772,13 +799,55 @@
     {
       "name": "Beto intenta editar pista de Ana (debe fallar)",
       "request": {
-        "method": "GET",
-        "header": [],
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": {
-          "raw": ""
+          "raw": "{{baseUrl}}/clues/{{clueId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clues",
+            "{{clueId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenB}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"location\": \"Parque ajeno (no autorizado)\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       },
-      "response": []
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Edición ajena prohibida\", function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Ana edita su propia pista",
@@ -815,18 +884,57 @@
           ]
         }
       },
-      "response": []
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Edición propia aprobada\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Beto intenta eliminar pista de Ana (debe fallar)",
       "request": {
-        "method": "GET",
+        "method": "DELETE",
         "header": [],
         "url": {
-          "raw": ""
+          "raw": "{{baseUrl}}/clues/{{clueId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clues",
+            "{{clueId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenB}}",
+              "type": "string"
+            }
+          ]
         }
       },
-      "response": []
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Eliminación ajena prohibida\", function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Consultar pistas Ana",
@@ -853,13 +961,317 @@
           ]
         }
       },
-      "response": []
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Listado accesible para Ana\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Avistamientos - editar y eliminar (permisos)",
+      "item": [
+        {
+          "name": "Consultar detalle (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clues/{{clueId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clues",
+                "{{clueId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Consultar detalle (200)\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sin token: editar avistamiento (401)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clues/{{clueId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clues",
+                "{{clueId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"Intento anónimo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sin token: editar avistamiento (401)\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar avistamiento propio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Actualiza avistamiento propio', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"Parque actualizado por Postman\",\n  \"description\": \"Avistamiento actualizado desde la colección de pruebas\",\n  \"sightedAt\": \"2026-11-30T15:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/clues/{{clueId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clues",
+                "{{clueId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Intentar editar avistamiento ajeno (debe responder 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Un usuario ajeno no puede editar', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"location\": \"Intento no autorizado\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/clues/{{clueId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clues",
+                "{{clueId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Otro usuario no puede eliminar (403)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clues/{{clueId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clues",
+                "{{clueId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Otro usuario no puede eliminar (403)\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar avistamiento propio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Elimina avistamiento propio', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clues/{{clueId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clues",
+                "{{clueId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Después de eliminar: no existe (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clues/{{clueId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clues",
+                "{{clueId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Después de eliminar: no existe (404)\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
     {
       "key": "baseUrl",
-      "value": ""
+      "value": "http://localhost:3000/api"
     },
     {
       "key": "tokenA",
@@ -887,6 +1299,14 @@
     },
     {
       "key": "clueId",
+      "value": ""
+    },
+    {
+      "key": "otherUserToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
       "value": ""
     }
   ]

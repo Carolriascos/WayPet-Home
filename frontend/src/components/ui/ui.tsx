@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Report } from "@/types/report";
 import "./ui.css";
+import "./screens.css";
 
 type Tone = "danger" | "success" | "warning" | "neutral";
 

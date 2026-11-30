@@ -3,5 +3,9 @@ export type Notification = {
   message: string;
   isRead: boolean;
   createdAt: string;
-  match?: { id: number };
+  match?: {
+    id: number;
+    status?: "pendiente" | "confirmada" | "descartada";
+    similarityPercentage?: number;
+  };
 };

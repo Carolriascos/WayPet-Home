@@ -58,16 +58,9 @@ export class CluesService {
 
   async findAll(): Promise<ClueEntity[]> {
     return this.cluesRepository.find({
-      relations: { report: true },
-      select: {
-        id: true,
-        description: true,
-        location: true,
-        sightedAt: true,
-        latitude: true,
-        longitude: true,
-        photoUrl: true,
-        createdAt: true,
+      relations: {
+        report: { pet: true },
+        user: true,
       },
       order: { createdAt: 'DESC' },
     });
@@ -76,7 +69,12 @@ export class CluesService {
   async findOne(id: number): Promise<ClueEntity> {
     const clue = await this.cluesRepository.findOne({
       where: { id },
-      relations: { report: true, user: true },
+      relations: {
+        report: {
+          pet: true,
+        },
+        user: true,
+      },
     });
 
     if (!clue) {
