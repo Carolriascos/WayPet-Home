@@ -1,7 +1,20 @@
-export function PetPhoto({ src, alt }: { src: string | null; alt: string }) {
+import Image from "next/image";
+
+export function PetPhoto({
+  src,
+  alt,
+}: {
+  src: string | null;
+  alt: string;
+}) {
   return src ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={alt} />
+    <Image
+      src={src}
+      alt={alt}
+      width={640}
+      height={640}
+      sizes="(max-width: 768px) 100vw, 50vw"
+    />
   ) : (
     <span aria-hidden="true">🐾</span>
   );
