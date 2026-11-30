@@ -13,7 +13,7 @@ describe('MatchRulesServiceTest', () => {
   };
 
   it('returns 100 when every feature matches', () => {
-    const foundPet = { ...lostPet } as PetFeatures;
+    const foundPet = { ...lostPet };
 
     const result = service.calculateSimilarity(lostPet, foundPet);
 
@@ -27,7 +27,7 @@ describe('MatchRulesServiceTest', () => {
       color: 'White',
       size: 'Small',
       sex: 'Female',
-    } as PetFeatures;
+    };
 
     const result = service.calculateSimilarity(lostPet, foundPet);
 
@@ -41,7 +41,7 @@ describe('MatchRulesServiceTest', () => {
       color: 'White',
       size: 'Large',
       sex: 'Female',
-    } as PetFeatures;
+    };
 
     const result = service.calculateSimilarity(lostPet, foundPet);
 
@@ -55,7 +55,7 @@ describe('MatchRulesServiceTest', () => {
       color: 'BLACK',
       size: 'large',
       sex: 'male',
-    } as PetFeatures;
+    };
 
     const result = service.calculateSimilarity(lostPet, foundPet);
 

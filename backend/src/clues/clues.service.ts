@@ -1,4 +1,3 @@
-
 import {
   ForbiddenException,
   Injectable,
@@ -26,10 +25,7 @@ export class CluesService {
     private readonly usersRepository: Repository<UserEntity>,
   ) {}
 
-  async create(
-    dto: CreateClueDto,
-    currentUser: AuthUser,
-  ): Promise<ClueEntity> {
+  async create(dto: CreateClueDto, currentUser: AuthUser): Promise<ClueEntity> {
     const report = await this.reportsRepository.findOne({
       where: { id: dto.reportId },
     });
@@ -60,44 +56,36 @@ export class CluesService {
     return this.cluesRepository.save(clue);
   }
 
-
-
-async findAll(): Promise<ClueEntity[]> {
-  return this.cluesRepository.find({
-    relations: {
-      report: {
-        pet: true,
+  async findAll(): Promise<ClueEntity[]> {
+    return this.cluesRepository.find({
+      relations: {
+        report: {
+          pet: true,
+        },
       },
-    },
-    order: { createdAt: 'DESC' },
-  });
-}
-
-
-
-async findOne(id: number): Promise<ClueEntity> {
-  const clue = await this.cluesRepository.findOne({
-    where: { id },
-    relations: {
-      report: {
-        pet: true,
-      },
-      user: true,
-    },
-  });
-
-  if (!clue) {
-    throw new NotFoundException('Pista no encontrada');
+      order: { createdAt: 'DESC' },
+    });
   }
 
-  return clue;
-}
+  async findOne(id: number): Promise<ClueEntity> {
+    const clue = await this.cluesRepository.findOne({
+      where: { id },
+      relations: {
+        report: {
+          pet: true,
+        },
+        user: true,
+      },
+    });
 
+    if (!clue) {
+      throw new NotFoundException('Pista no encontrada');
+    }
 
-  private checkPermission(
-    clue: ClueEntity,
-    currentUser: AuthUser,
-  ): void {
+    return clue;
+  }
+
+  private checkPermission(clue: ClueEntity, currentUser: AuthUser): void {
     const isOwner = clue.user.id === currentUser.id;
     const isAdmin = currentUser.role === 'administrador';
 
@@ -156,10 +144,7 @@ async findOne(id: number): Promise<ClueEntity> {
     return this.cluesRepository.save(clue);
   }
 
-  async remove(
-    id: number,
-    currentUser: AuthUser,
-  ): Promise<void> {
+  async remove(id: number, currentUser: AuthUser): Promise<void> {
     const clue = await this.findOne(id);
 
     this.checkPermission(clue, currentUser);

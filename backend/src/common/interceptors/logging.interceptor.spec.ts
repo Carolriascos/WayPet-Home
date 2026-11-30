@@ -20,8 +20,8 @@ function buildContext(request: object, response: object): ExecutionContext {
 
 describe('LoggingInterceptor', () => {
   const interceptor = new LoggingInterceptor();
-  let logSpy: any;
-  let warnSpy: any;
+  let logSpy: jest.SpiedFunction<Logger['log']>;
+  let warnSpy: jest.SpiedFunction<Logger['warn']>;
 
   beforeEach(() => {
     logSpy = jest.spyOn(Logger.prototype, 'log').mockImplementation(() => {});

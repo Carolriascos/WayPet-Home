@@ -11,7 +11,6 @@ import { Observable, tap } from 'rxjs';
 
 type RequestWithUser = Request & { user?: { id: number } };
 
-
 @Injectable()
 export class LoggingInterceptor implements NestInterceptor {
   private readonly logger = new Logger('HTTP');
