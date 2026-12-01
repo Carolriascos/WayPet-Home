@@ -1,14 +1,61 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import styles from "./report-photo.module.css";
 import { createReportAction, type ReportFormState } from "@/app/actions/reports";
 import { SEX_OPTIONS, SIZE_OPTIONS } from "@/lib/report-options";
 
 const initialState: ReportFormState = { error: "", values: {} };
+const MAX_PHOTO_SIZE = 4 * 1024 * 1024; // 4 MB, por compatibilidad con Vercel.
+const ALLOWED_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
 
 export default function ReportForm({ today }: { today: string }) {
   const [state, formAction, isPending] = useActionState(createReportAction, initialState);
   const v = state.values;
+  const photoInput = useRef<HTMLInputElement>(null);
+  const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState("");
+
+  useEffect(() => {
+    if (!selectedPhoto) {
+      setPreviewUrl(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(selectedPhoto);
+    setPreviewUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [selectedPhoto]);
+
+  function onPhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0] ?? null;
+    setPhotoError("");
+
+    if (!file) {
+      setSelectedPhoto(null);
+      return;
+    }
+    if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
+      setPhotoError("Elige una imagen JPG, PNG, WEBP o GIF.");
+      event.currentTarget.value = "";
+      setSelectedPhoto(null);
+      return;
+    }
+    if (file.size > MAX_PHOTO_SIZE) {
+      setPhotoError("La imagen no puede superar los 4 MB.");
+      event.currentTarget.value = "";
+      setSelectedPhoto(null);
+      return;
+    }
+    setSelectedPhoto(file);
+  }
+
+  function removePhoto() {
+    setSelectedPhoto(null);
+    setPhotoError("");
+    if (photoInput.current) photoInput.current.value = "";
+  }
 
   return (
     <form action={formAction} className="form">
@@ -84,10 +131,44 @@ export default function ReportForm({ today }: { today: string }) {
         </label>
       </div>
 
-      <label className="field">
-        <span>URL de la foto (opcional)</span>
-        <input type="url" name="photoUrl" defaultValue={v.photoUrl} placeholder="https://…" maxLength={300} />
-      </label>
+      <section className={styles.photoSection} aria-labelledby="report-photo-title">
+        <h2 id="report-photo-title" className={styles.title}>Fotografía de la mascota (opcional)</h2>
+        <p className={styles.help}>Sube una imagen desde tu dispositivo. Formatos JPG, PNG, WEBP o GIF; máximo 4 MB.</p>
+        <div className={styles.photoContainer}>
+          <div className={styles.preview}>
+            {previewUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={previewUrl} alt="Vista previa de la mascota" />
+            ) : (
+              <span className={styles.placeholder} aria-hidden="true">📷</span>
+            )}
+          </div>
+          <div className={styles.actions}>
+            <label htmlFor="report-photo" className={styles.pickButton}>
+              {selectedPhoto ? "Cambiar fotografía" : "Seleccionar fotografía"}
+            </label>
+            <input
+              id="report-photo"
+              ref={photoInput}
+              className={styles.visuallyHidden}
+              type="file"
+              name="photo"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={onPhotoChange}
+              aria-describedby={photoError ? "report-photo-error" : "report-photo-help"}
+            />
+            <small id="report-photo-help" className={styles.fileName}>
+              {selectedPhoto ? selectedPhoto.name : "No has seleccionado ninguna imagen."}
+            </small>
+            {selectedPhoto && (
+              <button type="button" className={styles.removeButton} onClick={removePhoto}>
+                Quitar fotografía
+              </button>
+            )}
+            {photoError && <p id="report-photo-error" className={styles.error} role="alert">{photoError}</p>}
+          </div>
+        </div>
+      </section>
 
       {state.error && (
         <p className="alert alert-error" role="alert">
@@ -95,7 +176,7 @@ export default function ReportForm({ today }: { today: string }) {
         </p>
       )}
 
-      <button type="submit" disabled={isPending}>
+      <button type="submit" disabled={isPending || !!photoError}>
         {isPending ? "Enviando…" : "Publicar reporte"}
       </button>
     </form>

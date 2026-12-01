@@ -1,0 +1,54 @@
+/* Solo afecta al selector de fotografías de /reportar. */
+.photoSection {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1.2rem;
+  background: #fff8ea;
+  border: 1px solid #ffdea5;
+  border-radius: 18px;
+}
+.title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+  color: #252525;
+}
+.help {
+  margin: 0;
+  color: #555;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.photoContainer { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.preview {
+  width: 124px;
+  height: 124px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #fff;
+  border: 2px dashed #edbe77;
+  border-radius: 15px;
+  flex: 0 0 auto;
+}
+.preview img { width: 100%; height: 100%; object-fit: cover; }
+.placeholder { font-size: 2.5rem; opacity: 0.7; }
+.actions { display: flex; flex: 1; min-width: 185px; flex-direction: column; align-items: start; gap: 0.5rem; }
+.pickButton {
+  background: #ffb942;
+  color: #2d2d2d;
+  border-radius: 999px;
+  padding: 0.7rem 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-block;
+  text-align: center;
+}
+.pickButton:hover { background: #ffcb72; }
+.actions:focus-within .pickButton { outline: 3px solid #8a5cd9; outline-offset: 3px; }
+.visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.fileName { color: #525252; font-size: 0.8rem; overflow-wrap: anywhere; }
+.removeButton { background: transparent; color: #7a3bcc; padding: 0.15rem 0; border-radius: 0; text-decoration: underline; font-size: 0.88rem; }
+.removeButton:hover { color: #4b2285; }
+.error { margin: 0; color: #c32626; font-size: 0.875rem; }
+@media (max-width: 480px) { .preview { width: 98px; height: 98px; } .photoSection { padding: 1rem; } }

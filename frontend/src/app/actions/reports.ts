@@ -7,27 +7,25 @@ import {
   SIZE_OPTIONS,
   buildCharacteristics,
 } from "@/lib/report-options";
-import { getApiErrorMessage } from "@/lib/api-error";
 
 export type ReportFormState = {
   error: string;
   values: Record<string, string>;
 };
 
-
 async function readApiError(response: Response | null): Promise<string> {
   if (!response) {
     return "No fue posible conectar con el servidor. Inténtalo nuevamente.";
   }
 
-  const data: unknown = await response.json().catch(() => null);
+  const data = (await response.json().catch(() => null)) as {
+    message?: string | string[];
+  } | null;
 
-  return getApiErrorMessage(
-    data,
-    "No se pudo guardar el reporte. Inténtalo nuevamente."
-  );
+  if (Array.isArray(data?.message)) return data.message.join(", ");
+  if (typeof data?.message === "string") return data.message;
+  return "No se pudo guardar el reporte. Inténtalo nuevamente.";
 }
-
 
 function text(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
@@ -50,7 +48,6 @@ export async function createReportAction(
     description: text(formData, "description"),
     location: text(formData, "location"),
     eventDate: text(formData, "eventDate"),
-    photoUrl: text(formData, "photoUrl"),
   };
 
   if (
@@ -85,18 +82,54 @@ export async function createReportAction(
     eventDate: values.eventDate,
     location: values.location,
     description: values.description,
-    photoUrl: values.photoUrl || undefined,
   };
+
+  // Si el usuario escogió fotografía, enviamos multipart/form-data al backend.
+  // Sin fotografía mantenemos el JSON original para compatibilidad con las pruebas E2E.
+  const fileEntry = formData.get("photo");
+  const photo = fileEntry instanceof File && fileEntry.size > 0 ? fileEntry : null;
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+  if (photo && !allowedTypes.includes(photo.type)) {
+    return { error: "Elige una imagen JPG, PNG, WEBP o GIF.", values };
+  }
+  if (photo && photo.size > 4 * 1024 * 1024) {
+    return { error: "La imagen no puede superar los 4 MB.", values };
+  }
+
+  let body: FormData | string;
+  let headers: HeadersInit | undefined;
+
+  if (photo) {
+    const multipart = new FormData();
+    for (const [key, value] of Object.entries(payload)) {
+      if (typeof value === "string") multipart.append(key, value);
+    }
+    multipart.append("photo", photo, photo.name);
+    body = multipart;
+    // NO poner Content-Type: fetch agrega el boundary de multipart automáticamente.
+  } else {
+    body = JSON.stringify(payload);
+    headers = { "Content-Type": "application/json" };
+  }
 
   const response = await apiFetchSafe("/reports", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    headers,
+    body,
   });
 
+  
   if (!response || !response.ok) {
+    console.error(
+      "[DEBUG REPORTE]",
+      response ? `HTTP ${response.status}` : "SIN RESPUESTA",
+      response ? await response.clone().text() : "No se recibió respuesta del backend"
+    );
+
     return { error: await readApiError(response), values };
   }
+
 
   const created = (await response.json().catch(() => null)) as {
     id?: number;
